@@ -23,7 +23,9 @@ const watch = (page, tag) => {
 const shot = (page, name) => page.screenshot({ path: SHOTS + name + '.png' });
 const inWorld = page => page.waitForFunction(() => window.OLW?.world, null, { timeout: 10000 });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+});
 
 /* ---------- the child starts a world ---------- */
 const kidCtx = await browser.newContext({

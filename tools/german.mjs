@@ -8,7 +8,7 @@ const { chromium } = await import('playwright').catch(
 const BASE = process.env.BASE || 'http://localhost:8099';
 const out = new URL('./shots/', import.meta.url).pathname;
 const errs = [];
-const b = await chromium.launch();
+const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH || undefined });
 const c = await b.newContext({
   viewport: { width: 1024, height: 768 },
   deviceScaleFactor: 2,

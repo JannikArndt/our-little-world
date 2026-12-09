@@ -8,7 +8,7 @@ const BASE = process.env.BASE || 'http://localhost:8099';
 const out = new URL('./shots/', import.meta.url).pathname;
 const name = process.argv[2] || 'look';
 const zoom = process.argv[3];
-const b = await chromium.launch();
+const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH || undefined });
 const c = await b.newContext({
   viewport: { width: 1024, height: 768 },
   deviceScaleFactor: 2,

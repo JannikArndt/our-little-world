@@ -13,8 +13,12 @@ fi
 
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}"
 
-# install rather than ci, so a container that already has them keeps them
-npm install --no-audit --no-fund
+# install rather than ci, so a container that already has them keeps them —
+# and only when something is missing or the lockfile moved since, so a session
+# that already has them does not spend a minute asking npm to agree
+if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  npm install --no-audit --no-fund
+fi
 
 # The browser passes want Chromium. This environment ships one and says where
 # in PLAYWRIGHT_BROWSERS_PATH, so fetching a second is a download nobody needs.

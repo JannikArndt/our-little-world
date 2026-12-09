@@ -68,7 +68,9 @@ for (const [i, day] of [1, 3, 6].entries()) {
   if (!r.ok) throw new Error('the directory would not take the world: ' + JSON.stringify(r));
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+});
 const errors = [];
 
 async function look(name, width, height) {

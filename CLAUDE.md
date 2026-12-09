@@ -202,6 +202,11 @@ deploy with a quarter of an hour of dots when `npm run live` answers in one
 second; and re-running every pass to see whether a one-line fix took, when
 `only=` runs the one that failed. Push small, ask later, and let the gate work.
 
+When the browser Playwright expects is not the one installed (a cloud session
+ships its own, often a build behind), set `PW_CHROMIUM_PATH` to a Chromium
+binary — `/opt/pw-browsers/chromium` there — and every browser pass uses it.
+CI fetches its own and needs nothing.
+
 `npm run verify` brings up its own server on a free port and takes it down
 again. **Do not start a server by hand for testing, and never `pkill` broadly** —
 a wide `pkill` has killed a running test's browser mid-run and cost a whole
@@ -508,8 +513,11 @@ upgrade goes through `api.mjs`'s checks.
   fails unless all three 404.
 - **Headers set on every response**, before routing: `x-content-type-options:
   nosniff`, `referrer-policy: no-referrer`, `x-frame-options: DENY`,
-  `content-security-policy: frame-ancestors 'none'`. This is not a full CSP —
-  see "what's deliberately not done" below.
+  `content-security-policy: frame-ancestors 'none'`, and
+  `strict-transport-security` (browsers ignore it over plain http, so the LAN
+  address still works). This is not a full CSP — see "what's deliberately not
+  done" below. An address that is not valid percent-encoding is a `400`, never
+  a `500` from a decode that threw; `tools/smoke.mjs` checks both.
 - **`headersTimeout` (20s) and `requestTimeout` (30s)** bound a slow-trickled
   connection. These govern only the HTTP request/header phase; a relay socket
   is handed off to `attachRelay`'s own upgrade handling the moment it arrives

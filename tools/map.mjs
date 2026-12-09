@@ -15,7 +15,9 @@ const BASE = process.env.BASE || 'http://localhost:8099';
 const SHOTS = new URL('./shots/', import.meta.url).pathname;
 const errors = [];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+});
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.on('pageerror', e => errors.push('page error: ' + e.message));
 page.on('console', m => {

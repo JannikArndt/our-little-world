@@ -79,6 +79,9 @@ const server = createServer(async (req, res) => {
     res.setHeader('referrer-policy', 'no-referrer');
     res.setHeader('x-frame-options', 'DENY');
     res.setHeader('content-security-policy', "frame-ancestors 'none'");
+    // ignored by browsers over plain http (the LAN address on an iPad), and
+    // tells them to stay on https once they have seen the game there
+    res.setHeader('strict-transport-security', 'max-age=31536000');
     const url = new URL(req.url, 'http://localhost');
     if (await api(req, res)) return;
     // "is what I pushed live?" — compare `build` with `node server/buildid.mjs`
@@ -94,7 +97,14 @@ const server = createServer(async (req, res) => {
       res.end(JSON.stringify(roomSizes()));
       return;
     }
-    let p = decodeURIComponent(url.pathname);
+    let p;
+    try {
+      p = decodeURIComponent(url.pathname);
+    } catch {
+      res.writeHead(400);
+      res.end('bad address');
+      return;
+    }
     if (p === '/' || p === '') p = '/index.html';
     // the one address here meant to be typed into a browser: the page reads
     // /api/stats, which is the same numbers without the pictures

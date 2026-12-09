@@ -22,6 +22,14 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+// Node 24 is what the image and CI run; an older one fails in ways that look
+// like the game's fault, so say so plainly instead
+if (Number(process.versions.node.split('.')[0]) < 24) {
+  console.log('Node ' + process.versions.node + ' is too old: this needs Node 24 or newer.');
+  console.log('VERIFY: FAIL (node)');
+  process.exit(1);
+}
+
 const quick = process.argv.slice(2).some(a => /quick/.test(a));
 const only = (process.argv.slice(2).find(a => /^only=/.test(a)) || '').split('=')[1] || '';
 

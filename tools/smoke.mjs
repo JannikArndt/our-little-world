@@ -37,7 +37,9 @@ const step = async (page, name, ms = 400) => {
 };
 
 async function main() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+  });
 
   /* ---------- 1. the whole flow on an iPad ---------- */
   const ipad = await browser.newContext({
@@ -118,6 +120,15 @@ async function main() {
   );
   console.log('paths that must stay private:', blocked.join(', '));
   if (blocked.some(s => s !== 404)) throw new Error('a private path is being served');
+
+  // an address that is not valid percent-encoding is the asker's mistake, not
+  // the server's: a 400, never a 500 from a decode that threw
+  const garbled = await fetch(BASE + '/%E0%A4%A').then(r => r.status);
+  console.log('a garbled address:', garbled);
+  if (garbled !== 400) throw new Error('a garbled address gave ' + garbled + ', not 400');
+  // browsers only honour this over https, where CapRover serves the game
+  const hsts = (await fetch(BASE + '/version')).headers.get('strict-transport-security');
+  if (!/max-age=\d+/.test(hsts || '')) throw new Error('no strict-transport-security header');
 
   await page.click('[data-role="BOTH"]');
   await page.waitForSelector('#game:not(.hidden)');

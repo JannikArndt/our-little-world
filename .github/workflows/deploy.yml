@@ -24,8 +24,16 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      sha: ${{ steps.src.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: src
+        with:
+          # The branch's tip, not the commit that started the run: GitHub may start
+          # two queued runs out of order, and the older one then put the older
+          # build back live (maengelmelder, 2026-12-20).
+          ref: ${{ github.event_name != 'pull_request' && github.ref || '' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -45,7 +53,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.ref }}
           fetch-depth: 0
+      - run: git reset --hard ${{ needs.verify.outputs.sha }} # what verify checked, even if the branch moved on
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -69,7 +79,7 @@ jobs:
         run: node tools/live.mjs --wait --url "${APP_URL:-https://ourlittleworld-dev.timpanini.com}"
 
   deploy-prod:
-    needs: deploy-dev
+    needs: [verify, deploy-dev]
     # The one gate that keeps a manual dispatch of a branch away from prod.
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
@@ -77,7 +87,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.ref }}
           fetch-depth: 0
+      - run: git reset --hard ${{ needs.verify.outputs.sha }} # what verify checked, even if the branch moved on
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
